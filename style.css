@@ -1,0 +1,622 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --bg-top: #ffe0ee;
+  --bg-mid: #ffbcd9;
+  --bg-bot: #ff99c4;
+  --text-main: #4f122a;
+  --text-soft: #7d294b;
+  --accent: #e6266b;
+  --accent-dark: #b3124d;
+  --card-bg: #fff8fb;
+  --card-border: rgba(230, 38, 107, 0.28);
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  min-height: 100svh;
+  font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text-main);
+  background:
+    radial-gradient(circle at 16% 10%, rgba(255, 245, 250, 0.85) 0%, transparent 44%),
+    radial-gradient(circle at 86% 30%, rgba(255, 118, 176, 0.52) 0%, transparent 48%),
+    radial-gradient(circle at 22% 78%, rgba(245, 92, 158, 0.45) 0%, transparent 52%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+/* Холст с падающими лепестками */
+#petals-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Слой с нажимаемыми плавающими сердечками */
+#hearts-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+/* Слой вылетающих частиц при тапе / взрыве */
+#burst-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  overflow: hidden;
+}
+
+/* Мобильный контейнер */
+.mobile-app {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.screen {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: max(28px, env(safe-area-inset-top)) 0 max(26px, env(safe-area-inset-bottom));
+  position: relative;
+}
+
+.screen-hero {
+  justify-content: space-between;
+  padding-top: max(42px, calc(env(safe-area-inset-top) + 22px));
+  padding-bottom: max(26px, calc(env(safe-area-inset-bottom) + 14px));
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(230, 38, 107, 0.26);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent-dark);
+  box-shadow: 0 6px 20px rgba(214, 32, 99, 0.14);
+  animation: fadeDown 0.8s ease both;
+}
+
+.main-title {
+  font-family: "Marck Script", cursive;
+  font-size: clamp(3rem, 13vw, 4.1rem);
+  line-height: 1.08;
+  font-weight: 400;
+  margin-top: 18px;
+  background: linear-gradient(135deg, #ba124f 0%, #f02e76 52%, #990c42 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 14px rgba(217, 25, 95, 0.26));
+  animation: fadeUp 0.9s 0.12s ease both;
+}
+
+.section-title {
+  font-family: "Marck Script", cursive;
+  font-size: clamp(2.4rem, 10.5vw, 3.2rem);
+  font-weight: 400;
+  color: #ad134b;
+  margin-bottom: 6px;
+  text-shadow: 0 3px 14px rgba(230, 38, 107, 0.18);
+}
+
+.subtitle {
+  font-size: 0.96rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+  max-width: 280px;
+  margin: 8px auto 0;
+  font-weight: 500;
+  animation: fadeUp 0.9s 0.22s ease both;
+}
+
+/* Центральная интерактивная область */
+.interactive-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 22px 0;
+}
+
+.object-btn {
+  position: relative;
+  width: 224px;
+  height: 224px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  outline: none;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  touch-action: manipulation;
+}
+
+.object-btn:active {
+  transform: scale(0.91);
+}
+
+.object-btn:focus-visible {
+  box-shadow: 0 0 0 4px rgba(230, 38, 107, 0.38);
+}
+
+/* Пульсирующие кольца вокруг розы и сердца */
+.pulse-ring {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(230, 38, 107, 0.38);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.52) 0%, rgba(255, 148, 194, 0.14) 70%);
+  animation: ringPulse 2.8s ease-out infinite;
+  pointer-events: none;
+}
+
+.pulse-ring--delay {
+  animation-delay: 1.4s;
+}
+
+.rose-svg {
+  width: 196px;
+  height: 214px;
+  position: relative;
+  z-index: 2;
+  filter: saturate(1.16) drop-shadow(0 14px 22px rgba(179, 18, 77, 0.28));
+  animation: gentleFloat 3.6s ease-in-out infinite;
+}
+
+.heart-svg {
+  width: 186px;
+  height: 174px;
+  position: relative;
+  z-index: 2;
+  filter: saturate(1.18) drop-shadow(0 14px 24px rgba(196, 16, 78, 0.34));
+  animation: heartBeat 2.1s ease-in-out infinite;
+}
+
+.tap-hint {
+  margin-top: 14px;
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(230, 38, 107, 0.24);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-dark);
+  box-shadow: 0 6px 16px rgba(217, 25, 95, 0.14);
+  animation: hintBreath 2.4s ease-in-out infinite;
+}
+
+/* Кнопка прокрутки вниз */
+.scroll-cue {
+  border: none;
+  background: transparent;
+  color: var(--text-soft);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  padding: 8px 16px;
+  opacity: 0.9;
+}
+
+.chevron-svg {
+  width: 24px;
+  height: 24px;
+  animation: bounceDown 1.8s ease-in-out infinite;
+}
+
+/* Второй экран */
+.section-reveal {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.section-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.divider-line {
+  width: 168px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.divider-line span {
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(214, 32, 99, 0.55), transparent);
+}
+
+.divider-dot {
+  font-style: normal;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.footer-sign {
+  margin-top: 26px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  opacity: 0.85;
+  letter-spacing: 0.03em;
+}
+
+/* ==================== ПЛАВАЮЩИЕ ВЗРЫВАЮЩИЕСЯ СЕРДЕЧКИ ==================== */
+.floating-heart {
+  position: fixed;
+  left: 0;
+  top: 0;
+  border: none;
+  background: transparent;
+  padding: 6px;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  user-select: none;
+  will-change: transform, opacity;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 6px 10px rgba(196, 18, 82, 0.28));
+  transition: opacity 0.25s ease;
+}
+
+.floating-heart svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.floating-heart.is-popping {
+  pointer-events: none;
+  animation: heartPopOut 0.22s ease-out forwards;
+}
+
+/* Ударная волна при взрыве сердечка */
+.pop-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(242, 46, 118, 0.85);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: popShockwave 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==================== МОДАЛЬНЫЕ ЗАПИСКИ ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(74, 14, 38, 0.48);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.34s ease, visibility 0.34s ease;
+}
+
+.modal-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.letter-card {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  max-height: 82svh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at top center, rgba(255, 178, 212, 0.62) 0%, transparent 48%),
+    var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: 26px;
+  padding: 28px 22px 22px;
+  text-align: center;
+  box-shadow:
+    0 24px 60px rgba(102, 12, 46, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transform: translateY(44px) scale(0.86);
+  opacity: 0;
+  transition:
+    transform 0.46s cubic-bezier(0.22, 1.28, 0.36, 1),
+    opacity 0.34s ease;
+}
+
+.modal-backdrop.is-open .letter-card {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(230, 38, 107, 0.13);
+  color: var(--accent-dark);
+  font-size: 1.5rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.modal-close:active {
+  transform: scale(0.9);
+  background: rgba(230, 38, 107, 0.24);
+}
+
+.letter-seal {
+  width: 56px;
+  height: 56px;
+  margin: -4px auto 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffd1e4 0%, #ff94be 100%);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 20px rgba(230, 38, 107, 0.26);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+}
+
+.letter-seal--heart {
+  color: #cf1152;
+  font-size: 1.7rem;
+}
+
+.letter-title {
+  font-family: "Marck Script", cursive;
+  font-size: 2.05rem;
+  font-weight: 400;
+  color: #b0104a;
+  line-height: 1.15;
+  margin-bottom: 14px;
+}
+
+.letter-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  text-align: left;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: var(--text-main);
+  padding: 4px 4px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.letter-signature {
+  margin-top: 14px;
+  text-align: right;
+  font-family: "Marck Script", cursive;
+  font-size: 1.55rem;
+  color: var(--accent-dark);
+}
+
+.letter-ok-btn {
+  margin-top: 16px;
+  width: 100%;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f53d80 0%, #c71656 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(209, 25, 92, 0.34);
+  transition: transform 0.16s ease, filter 0.2s ease;
+}
+
+.letter-ok-btn:active {
+  transform: scale(0.97);
+  filter: brightness(0.95);
+}
+
+/* Вылетающие частицы при нажатии */
+.burst-particle {
+  position: fixed;
+  left: 0;
+  top: 0;
+  font-size: 18px;
+  color: #e61c63;
+  text-shadow: 0 2px 10px rgba(255, 255, 255, 0.9), 0 2px 6px rgba(181, 14, 72, 0.35);
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+  animation: burstFly 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Анимации */
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1.5deg);
+  }
+}
+
+@keyframes heartBeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.08);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.06);
+  }
+  58% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ringPulse {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.26);
+    opacity: 0;
+  }
+}
+
+@keyframes hintBreath {
+  0%, 100% {
+    opacity: 0.82;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes bounceDown {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes burstFly {
+  0% {
+    opacity: 1;
+    transform: translate(var(--x0), var(--y0)) scale(0.55) rotate(0deg);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x1), var(--y1)) scale(1.22) rotate(var(--rot));
+  }
+}
+
+@keyframes heartPopOut {
+  0% {
+    opacity: 1;
+    filter: brightness(1.3);
+  }
+  100% {
+    opacity: 0;
+    filter: brightness(1.6);
+  }
+}
+
+@keyframes popShockwave {
+  0% {
+    opacity: 0.9;
+    transform: translate(var(--cx), var(--cy)) scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--cx), var(--cy)) scale(3.1);
+  }
+}

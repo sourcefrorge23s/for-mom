@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffbcd9" />
+  <title>С Днём матери!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Падающие лепестки и блёстки на фоне -->
+  <canvas id="petals-canvas" aria-hidden="true"></canvas>
+
+  <!-- Контейнер для вылетающих частиц при нажатии -->
+  <!-- Интерактивные плавающие сердечки (появляются после открытия сердца) -->
+  <div id="hearts-layer" aria-hidden="true"></div>
+
+  <div id="burst-layer" aria-hidden="true"></div>
+
+  <main class="mobile-app">
+    <!-- ==================== ЭКРАН 1: ГЛАВНАЯ + РОЗА ==================== -->
+    <section class="screen screen-hero" id="top">
+      <div class="badge">29 ноября • Для самой лучшей мамы</div>
+
+      <h1 class="main-title">С Днём матери!</h1>
+
+      <!-- Можешь поменять этот короткий текст под заголовком -->
+      <p class="subtitle">Листай дальше</p>
+
+      <div class="interactive-wrap">
+        <button
+          class="object-btn rose-btn"
+          id="rose-trigger"
+          type="button"
+          aria-label="Открыть записку от розы"
+          aria-haspopup="dialog"
+          aria-controls="modal-rose"
+        >
+          <span class="pulse-ring"></span>
+          <span class="pulse-ring pulse-ring--delay"></span>
+
+          <!-- Векторная роза -->
+          <svg class="rose-svg" viewBox="0 0 220 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="roseGlow" cx="50%" cy="42%" r="50%">
+                <stop offset="0%" stop-color="#ff6b9d" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#ff6b9d" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="stemGrad" x1="110" y1="120" x2="110" y2="230" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#4ba665" />
+                <stop offset="100%" stop-color="#256338" />
+              </linearGradient>
+              <linearGradient id="leafGradL" x1="55" y1="165" x2="108" y2="188" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#5ec27a" />
+                <stop offset="100%" stop-color="#2b7543" />
+              </linearGradient>
+              <linearGradient id="leafGradR" x1="165" y1="152" x2="112" y2="178" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#62c97f" />
+                <stop offset="100%" stop-color="#2d7a46" />
+              </linearGradient>
+              <linearGradient id="petalDark" x1="110" y1="25" x2="110" y2="135" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f2578a" />
+                <stop offset="100%" stop-color="#b51952" />
+              </linearGradient>
+              <linearGradient id="petalMid" x1="110" y1="28" x2="110" y2="128" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ff85b0" />
+                <stop offset="100%" stop-color="#d62865" />
+              </linearGradient>
+              <linearGradient id="petalLight" x1="110" y1="35" x2="110" y2="118" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffb8d1" />
+                <stop offset="100%" stop-color="#e8437d" />
+              </linearGradient>
+              <linearGradient id="petalCore" x1="110" y1="48" x2="110" y2="100" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffd4e4" />
+                <stop offset="100%" stop-color="#d92968" />
+              </linearGradient>
+            </defs>
+
+            <!-- Мягкое свечение позади бутона -->
+            <circle cx="110" cy="85" r="78" fill="url(#roseGlow)" />
+
+            <!-- Стебель -->
+            <path d="M110 124 C108 158, 104 190, 112 226" stroke="url(#stemGrad)" stroke-width="6.5" stroke-linecap="round" />
+
+            <!-- Шипы -->
+            <path d="M107 152 L99 148 L106 158 Z" fill="#2e7544" />
+            <path d="M108 194 L116 190 L109 200 Z" fill="#266339" />
+
+            <!-- Левый лист -->
+            <path d="M106 178 C84 176, 62 162, 54 146 C72 146, 94 156, 106 178 Z" fill="url(#leafGradL)" />
+            <path d="M104 177 C86 168, 70 158, 59 149" stroke="#8be0a2" stroke-width="1.4" stroke-linecap="round" opacity="0.7" />
+
+            <!-- Правый лист -->
+            <path d="M108 164 C132 160, 154 144, 162 128 C142 130, 120 142, 108 164 Z" fill="url(#leafGradR)" />
+            <path d="M110 163 C128 153, 144 142, 156 132" stroke="#8be0a2" stroke-width="1.4" stroke-linecap="round" opacity="0.7" />
+
+            <!-- Чашелистики под бутоном -->
+            <path d="M110 126 C94 126, 80 118, 70 108 C84 114, 96 116, 110 116 C124 116, 136 114, 150 108 C140 118, 126 126, 110 126 Z" fill="#3a8f54" />
+            <path d="M110 128 L98 118 L110 112 L122 118 Z" fill="#2d7543" />
+
+            <!-- Задние внешние лепестки -->
+            <path d="M110 30 C134 22, 160 40, 154 70 C148 96, 128 114, 110 114 C92 114, 72 96, 66 70 C60 40, 86 22, 110 30 Z" fill="url(#petalDark)" />
+            <path d="M68 62 C50 66, 52 98, 78 114 C92 122, 108 122, 110 114 C92 104, 78 84, 68 62 Z" fill="url(#petalDark)" />
+            <path d="M152 62 C170 66, 168 98, 142 114 C128 122, 112 122, 110 114 C128 104, 142 84, 152 62 Z" fill="url(#petalDark)" />
+
+            <!-- Средние лепестки -->
+            <path d="M74 58 C62 76, 70 108, 102 118 C118 122, 132 116, 138 104 C112 106, 88 86, 74 58 Z" fill="url(#petalMid)" />
+            <path d="M146 58 C158 76, 150 108, 118 118 C102 122, 88 116, 82 104 C108 106, 132 86, 146 58 Z" fill="url(#petalMid)" />
+            <path d="M110 34 C132 34, 148 52, 142 78 C136 102, 122 114, 110 114 C98 114, 84 102, 78 78 C72 52, 88 34, 110 34 Z" fill="url(#petalMid)" />
+
+            <!-- Внутренние нежные лепестки -->
+            <path d="M84 62 C78 82, 88 108, 110 112 C132 108, 142 82, 136 62 C126 78, 118 86, 110 86 C102 86, 94 78, 84 62 Z" fill="url(#petalLight)" />
+            <path d="M110 42 C126 42, 138 56, 132 76 C126 94, 118 100, 110 100 C102 100, 94 94, 88 76 C82 56, 94 42, 110 42 Z" fill="url(#petalLight)" />
+
+            <!-- Сердцевина розы (завиток) -->
+            <ellipse cx="110" cy="68" rx="19" ry="17" fill="url(#petalCore)" />
+            <path d="M97 67 C97 56, 112 52, 120 60 C127 67, 121 79, 110 79 C101 79, 98 71, 103 65 C107 60, 115 62, 115 68 C115 72, 110 73, 108 70" stroke="#fff0f6" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
+            <path d="M88 54 C96 44, 124 44, 132 54" stroke="#ffe3ee" stroke-width="1.8" stroke-linecap="round" opacity="0.65" />
+
+            <!-- Искорки вокруг розы -->
+            <circle cx="52" cy="54" r="3" fill="#fff5f9" opacity="0.9" />
+            <circle cx="170" cy="60" r="2.5" fill="#fff5f9" opacity="0.85" />
+            <circle cx="158" cy="36" r="2" fill="#ffd1e3" opacity="0.9" />
+          </svg>
+        </button>
+
+        <span class="tap-hint">Нажми на розу</span>
+      </div>
+
+      <button class="scroll-cue" id="scroll-down" type="button" aria-label="Пролистать ниже">
+        <span>Листай ниже</span>
+        <svg class="chevron-svg" viewBox="0 0 24 24" fill="none">
+          <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- ==================== ЭКРАН 2: СЕРДЦЕ ==================== -->
+    <section class="screen screen-heart" id="heart-section">
+      <div class="section-reveal">
+        <div class="divider-line">
+          <span></span>
+          <i class="divider-dot">♥</i>
+          <span></span>
+        </div>
+
+        <!-- Можешь поменять эту фразу над сердцем -->
+        <h2 class="section-title">И ещё кое-что...</h2>
+        <p class="subtitle">Открой, когда прочитаешь первую</p>
+
+        <div class="interactive-wrap">
+          <button
+            class="object-btn heart-btn"
+            id="heart-trigger"
+            type="button"
+            aria-label="Открыть записку от сердца"
+            aria-haspopup="dialog"
+            aria-controls="modal-heart"
+          >
+            <span class="pulse-ring"></span>
+            <span class="pulse-ring pulse-ring--delay"></span>
+
+            <!-- Векторное сердце -->
+            <svg class="heart-svg" viewBox="0 0 220 205" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="heartGlow" cx="50%" cy="48%" r="50%">
+                  <stop offset="0%" stop-color="#ff4d88" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#ff4d88" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="heartGrad" x1="50" y1="25" x2="175" y2="185" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ff85b3" />
+                  <stop offset="45%" stop-color="#ec3472" />
+                  <stop offset="100%" stop-color="#b3154b" />
+                </linearGradient>
+                <linearGradient id="heartShine" x1="55" y1="42" x2="95" y2="95" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+
+              <!-- Свечение позади сердца -->
+              <circle cx="110" cy="100" r="88" fill="url(#heartGlow)" />
+
+              <!-- Основная форма сердца -->
+              <path
+                d="M110 182 C110 182 28 130 28 73 C28 42 52 22 79 22 C95 22 105 31 110 42 C115 31 125 22 141 22 C168 22 192 42 192 73 C192 130 110 182 110 182 Z"
+                fill="url(#heartGrad)"
+              />
+
+              <!-- Внутренняя мягкая обводка -->
+              <path
+                d="M110 175 C110 175 35 126 35 74 C35 47 56 29 80 29 C94 29 104 38 110 49 C116 38 126 29 140 29 C164 29 185 47 185 74 C185 126 110 175 110 175 Z"
+                stroke="#ffc2d9"
+                stroke-width="2"
+                opacity="0.45"
+              />
+
+              <!-- Блик на левой половинке -->
+              <path
+                d="M52 72 C52 54 64 42 80 42 C85 42 89 44 92 47 C76 49 64 60 61 77 C60 81 52 80 52 72 Z"
+                fill="url(#heartShine)"
+              />
+              <circle cx="62" cy="91" r="4" fill="#ffffff" opacity="0.45" />
+
+              <!-- Маленькие искорки -->
+              <circle cx="34" cy="40" r="3" fill="#fff5f9" opacity="0.85" />
+              <circle cx="186" cy="44" r="2.5" fill="#fff5f9" opacity="0.9" />
+              <circle cx="176" cy="146" r="2.5" fill="#ffd6e6" opacity="0.8" />
+            </svg>
+          </button>
+
+          <span class="tap-hint">Нажми на сердце</span>
+        </div>
+
+        <footer class="footer-sign">Сделано с любовью ♥</footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- ====================================================================== -->
+  <!-- 🌹 МОДАЛЬНОЕ ОКНО 1: ЗАПИСКА ОТ РОЗЫ — ВПИСЫВАЙ СВОЙ ТЕКСТ НИЖЕ 🌹     -->
+  <!-- ====================================================================== -->
+  <div class="modal-backdrop" id="modal-rose" role="dialog" aria-modal="true" aria-labelledby="rose-letter-title" aria-hidden="true">
+    <div class="letter-card">
+      <button class="modal-close" type="button" data-close aria-label="Закрыть записку">×</button>
+
+      <div class="letter-seal" aria-hidden="true">🌹</div>
+
+      <!-- ЗАГОЛОВОК ЗАПИСКИ 1 (поменяй на свой) -->
+      <h3 class="letter-title" id="rose-letter-title">Мама, с праздником!</h3>
+
+      <div class="letter-body">
+        <!-- 👇 НАЧАЛО ТЕКСТА 1 — ПИШИ СВОИ СТРОКИ ВНУТРИ ТЕГОВ <p>...</p> 👇 -->
+        <p>
+          Мама, желаю тебе хорошего настроения на весь день!
+        </p>
+        <p>
+          Поздравляю с днём матери!
+        </p>
+        <!-- 👆 КОНЕЦ ТЕКСТА 1 👆 -->
+      </div>
+
+      <!-- ПОДПИСЬ ВНИЗУ ЗАПИСКИ 1 -->
+      <div class="letter-signature">Саша ♥</div>
+
+      <button class="letter-ok-btn" type="button" data-close>Закрыть</button>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- ❤️ МОДАЛЬНОЕ ОКНО 2: ЗАПИСКА ОТ СЕРДЦА — ВПИСЫВАЙ СВОЙ ТЕКСТ НИЖЕ ❤️   -->
+  <!-- ====================================================================== -->
+  <div class="modal-backdrop" id="modal-heart" role="dialog" aria-modal="true" aria-labelledby="heart-letter-title" aria-hidden="true">
+    <div class="letter-card letter-card--heart">
+      <button class="modal-close" type="button" data-close aria-label="Закрыть записку">×</button>
+
+      <div class="letter-seal letter-seal--heart" aria-hidden="true">♥</div>
+
+      <!-- ЗАГОЛОВОК ЗАПИСКИ 2 (поменяй на свой) -->
+      <h3 class="letter-title" id="heart-letter-title">Самое главное...</h3>
+
+      <div class="letter-body">
+        <!-- 👇 НАЧАЛО ТЕКСТА 2 — ПИШИ СВОИ СТРОКИ ВНУТРИ ТЕГОВ <p>...</p> 👇 -->
+        <p>
+          Я очень люблю тебя за твою доброту, щедрость
+        </p>
+        <p>
+          В целом характер, ты очень хорошая мама))
+        </p>
+        <!-- 👆 КОНЕЦ ТЕКСТА 2 👆 -->
+      </div>
+
+      <!-- ПОДПИСЬ ВНИЗУ ЗАПИСКИ 2 -->
+      <div class="letter-signature">С любовью ♥</div>
+
+      <button class="letter-ok-btn" type="button" data-close>Закрыть</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
